@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>GLOBE-X NOVA</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter',sans-serif;background:#000;color:#fff;max-width:480px;margin:0 auto;min-height:100vh}
+::-webkit-scrollbar{width:2px}::-webkit-scrollbar-thumb{background:#222}
+.page{display:none;padding:14px 14px 80px;min-height:100vh}
+.page.on{display:block}
+.card{background:#0d0d0d;border:1px solid #1a1a1a;border-radius:12px;padding:14px;margin-bottom:10px}
+.btn{width:100%;padding:13px;border:none;border-radius:10px;font-family:'Inter';font-weight:700;font-size:14px;cursor:pointer}
+.btn-w{background:#fff;color:#000}
+.btn-o{background:transparent;color:#fff;border:1.5px solid #333}
+.inp{background:#0d0d0d;border:1.5px solid #222;color:#fff;padding:11px 13px;border-radius:10px;font-family:'Inter';font-size:14px;width:100%;outline:none}
+.inp:focus{border-color:#555}
+.tag{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;margin:2px}
+.tg{background:rgba(34,197,94,.1);color:#22c55e;border:1px solid rgba(34,197,94,.2)}
+.tw{background:rgba(255,255,255,.08);color:#aaa;border:1px solid #222}
+.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:#000;border-top:1px solid #111;display:flex;padding:8px 4px 18px;z-index:100}
+.nb{flex:1;background:none;border:none;color:#333;cursor:pointer;font-family:'Inter';font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px}
+.nb.on{color:#fff}
+.nb span{font-size:19px}
+.hdr{background:#000;border-bottom:1px solid #111;padding:10px 14px;position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:none;align-items:flex-end}
+.sheet-bg.on{display:flex}
+.sheet{background:#0a0a0a;border-top:1px solid #1a1a1a;border-radius:20px 20px 0 0;width:100%;max-height:88vh;overflow-y:auto;padding:16px 15px 48px}
+.grip{width:32px;height:3px;background:#222;border-radius:2px;margin:0 auto 16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #0d0d0d}
+.chip{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:600;background:#0d0d0d;border:1px solid #1a1a1a;color:#555;cursor:pointer;white-space:nowrap;font-family:'Inter';display:inline-block;margin:3px}
+.chip.on{background:#fff;color:#000;border-color:#fff}
+.ai-a{background:#0d0d0d;border:1px solid #1a1a1a;border-radius:12px 12px 12px 2px;padding:10px 13px;max-width:84%;font-size:13px;line-height:1.65;color:#ccc}
+.ai-u{background:#1a1a1a;border:1px solid #222;border-radius:12px 12px 2px 12px;padding:10px 13px;max-width:84%;font-size:13px;line-height:1.65;color:#ddd}
+select option{background:#0d0d0d}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.fade{animation:fadeIn .3s ease}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr" id="hdr" style="display:none">
+  <div onclick="go('home')" style="cursor:pointer;font-size:18px;font-weight:900;letter-spacing:.08em">GLOBE-X<span style="color:#555"> NOVA</span></div>
+  <div style="flex:1;position:relative">
+    <input class="inp" id="srch" style="padding:8px 30px 8px 12px;font-size:12px;height:34px" placeholder="Search products..." oninput="doSearch(this.value)"/>
+    <span id="clr" style="display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);cursor:pointer;color:#444;font-size:13px" onclick="clearSrch()">✕</span>
+  </div>
+  <button onclick="go('cart')" style="position:relative;background:#0d0d0d;border:1px solid #1a1a1a;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:16px">🛒<span id="cb" style="display:none;position:absolute;top:-5px;right:-5px;background:#fff;color:#000;border-radius:50%;width:15px;height:15px;font-size:9px;font-weight:800;line-height:15px;text-align:center">0</span></button>
+</div>
+
+<!-- PRODUCT SHEET -->
+<div class="sheet-bg" id="pBg" onclick="closeProd(event)">
+  <div class="sheet"><div class="grip"></div><div id="pContent"></div></div>
+</div>
+
+<!-- ═══ WELCOME ═══ -->
+<div class="page on" id="welcome" style="padding:0">
+  <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;text-align:center;background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.04) 0%,transparent 60%)">
+    <div style="font-size:42px;font-weight:900;letter-spacing:.06em;margin-bottom:6px">GLOBE-X</div>
+    <div style="font-size:42px;font-weight:900;letter-spacing:.06em;color:#444;margin-bottom:10px">NOVA</div>
+    <div style="font-size:11px;color:#333;letter-spacing:.25em;margin-bottom:28px;font-weight:500">THINK FUTURE LEAD THE WORLD</div>
+    <div class="g3" style="width:100%;max-width:300px;margin-bottom:26px">
+      <div class="card" style="text-align:center;padding:12px 8px"><div style="font-size:14px;font-weight:800">50+</div><div style="font-size:9px;color:#444;margin-top:2px">Countries</div></div>
+      <div class="card" style="text-align:center;padding:12px 8px"><div style="font-size:14px;font-weight:800">1000+</div><div style="font-size:9px;color:#444;margin-top:2px">Products</div></div>
+      <div class="card" style="text-align:center;padding:12px 8px"><div style="font-size:14px;font-weight:800">100%</div><div style="font-size:9px;color:#444;margin-top:2px">Secure</div></div>
+    </div>
+    <div style="width:100%;max-width:300px;display:flex;flex-direction:column;gap:10px">
+      <button class="btn btn-w" onclick="go('register')">🚀 Join Free</button>
+      <button class="btn btn-o" onclick="guest()">👁 Explore as Guest</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ REGISTER ═══ -->
+<div class="page" id="register" style="padding:20px 14px 40px">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+    <button onclick="go('welcome')" style="background:#0d0d0d;border:1px solid #1a1a1a;border-radius:8px;width:34px;height:34px;cursor:pointer;color:#666;font-size:16px">←</button>
+    <div><div style="font-size:15px;font-weight:800">Join GLOBE-X NOVA</div><div id="sLbl" style="font-size:11px;color:#444">Step 1 of 4</div></div>
+  </div>
+  <div style="height:2px;background:#111;border-radius:2px;margin-bottom:22px"><div id="sPrg" style="height:100%;background:#fff;border-radius:2px;width:25%;transition:width .3s"></div></div>
+
+  <div id="s1">
+    <div style="font-size:16px;font-weight:800;margin-bottom:4px">👤 Your Details</div>
+    <div style="font-size:12px;color:#444;margin-bottom:16px">Create your account</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+      <div><div style="font-size:11px;color:#555;margin-bottom:5px">Full Name *</div><input class="inp" id="rN" placeholder="Your name"/></div>
+      <div><div style="font-size:11px;color:#555;margin-bottom:5px">Email *</div><input class="inp" id="rE" placeholder="email@example.com" type="email"/></div>
+      <div><div style="font-size:11px;color:#555;margin-bottom:5px">Phone *</div><input class="inp" id="rP" placeholder="+91 99999 99999" type="tel"/></div>
+      <div><div style="font-size:11px;color:#555;margin-bottom:5px">Country</div>
+        <select class="inp" id="rC"><option>🇮🇳 India</option><option>🇦🇪 UAE</option><option>🇺🇸 USA</option><option>🇬🇧 UK</option><option>🇸🇬 Singapore</option><option>🇩🇪 Germany</option><option>🇦🇺 Australia</option><option>🇸🇦 Saudi Arabia</option><option>🇲🇾 Malaysia</option><option>🇧🇩 Bangladesh</option><option>🇱🇰 Sri Lanka</option><option>🇳🇬 Nigeria</option><option>🇯🇵 Japan</option><option>🇨🇳 China</option><option>🇨🇦 Canada</option><option>🇶🇦 Qatar</option><option>🇰🇼 Kuwait</option></select>
+      </div>
+    </div>
+    <button class="btn btn-w" onclick="nxt(2)">Continue →</button>
+  </div>
+
+  <div id="s2" style="display:none">
+    <div style="font-size:16px;font-weight:800;margin-bottom:4px">🏢 Company</div>
+    <div style="font-size:12px;color:#444;margin-bottom:16px">Business details</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+      <div><div style="font-size:11px;color:#555;margin-bottom:5px">Company Name *</div><input class="inp" id="rCo" placeholder="Your company name"/></div>
+      <div><div style="font-size:11px;color:#555;margin-bottom:5px">GST / Tax ID</div><input class="inp" id="rG" placeholder="Optional"/></div>
+    </div>
+    <button class="btn btn-w" onclick="nxt(3)">Continue →</button>
+  </div>
+
+  <div id="s3" style="display:none">
+    <div style="font-size:16px;font-weight:800;margin-bottom:4px">🎯 Your Role</div>
+    <div style="font-size:12px;color:#444;margin-bottom:16px">How will you use the platform?</div>
+    <div id="roles" style="margin-bottom:16px">
+      <div class="card" style="cursor:pointer;margin-bottom:8px" onclick="pickR('seller',this)"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:24px">🏭</span><div><div style="font-size:13px;font-weight:700">Sell Products</div><div style="font-size:11px;color:#444">List & sell globally</div></div></div></div>
+      <div class="card" style="cursor:pointer;margin-bottom:8px" onclick="pickR('buyer',this)"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:24px">🌍</span><div><div style="font-size:13px;font-weight:700">Buy Products</div><div style="font-size:11px;color:#444">Source from India</div></div></div></div>
+      <div class="card" style="cursor:pointer;margin-bottom:8px" onclick="pickR('transport',this)"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:24px">🚢</span><div><div style="font-size:13px;font-weight:700">Transport Provider</div><div style="font-size:11px;color:#444">Sea · Air · Road</div></div></div></div>
+      <div class="card" style="cursor:pointer" onclick="pickR('all',this)"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:24px">🤝</span><div><div style="font-size:13px;font-weight:700">All Access</div><div style="font-size:11px;color:#444">Buy + Sell + Ship</div></div></div></div>
+    </div>
+    <button id="s3b" class="btn btn-w" style="opacity:.3;pointer-events:none" onclick="nxt(4)">Continue →</button>
+  </div>
+
+  <div id="s4" style="display:none">
+    <div style="font-size:16px;font-weight:800;margin-bottom:4px">💎 Choose Plan</div>
+    <div style="font-size:12px;color:#444;margin-bottom:16px">Start free · upgrade anytime</div>
+    <div id="plans">
+      <div class="card" style="cursor:pointer;margin-bottom:8px" onclick="pickP('Basic',this)"><div style="display:flex;justify-content:space-between"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:20px">🥉</span><div><div style="font-size:13px;font-weight:700;color:#888">Basic</div><div style="font-size:10px;color:#444">5 products · Free</div></div></div><div style="font-size:18px;font-weight:800">Free</div></div></div>
+      <div class="card" style="cursor:pointer;margin-bottom:8px" onclick="pickP('Silver',this)"><div style="display:flex;justify-content:space-between"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:20px">🥈</span><div><div style="font-size:13px;font-weight:700;color:#aaa">Silver</div><div style="font-size:10px;color:#444">Unlimited · Verified</div></div></div><div style="font-size:18px;font-weight:800">$25<span style="font-size:10px;color:#444">/yr</span></div></div></div>
+      <div class="card" style="cursor:pointer;margin-bottom:8px;border-color:#fff;position:relative" onclick="pickP('Gold',this)"><div style="position:absolute;top:-1px;right:10px;background:#fff;color:#000;font-size:9px;font-weight:800;padding:2px 7px;border-radius:0 0 5px 5px">POPULAR</div><div style="display:flex;justify-content:space-between"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:20px">🥇</span><div><div style="font-size:13px;font-weight:700;color:#fbbf24">Gold</div><div style="font-size:10px;color:#444">Featured · Manager</div></div></div><div style="font-size:18px;font-weight:800">$60<span style="font-size:10px;color:#444">/yr</span></div></div></div>
+      <div class="card" style="cursor:pointer" onclick="pickP('Platinum',this)"><div style="display:flex;justify-content:space-between"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:20px">💎</span><div><div style="font-size:13px;font-weight:700">Platinum</div><div style="font-size:10px;color:#444">VIP · Zero commission</div></div></div><div style="font-size:18px;font-weight:800">$180<span style="font-size:10px;color:#444">/yr</span></div></div></div>
+    </div>
+    <button class="btn btn-w" style="margin-top:14px" onclick="done()">🚀 Create Account</button>
+  </div>
+
+  <div id="s5" style="display:none;text-align:center;padding:50px 0">
+    <div style="font-size:56px;margin-bottom:14px">🎉</div>
+    <div style="font-size:20px;font-weight:800;margin-bottom:6px">Welcome!</div>
+    <div style="font-size:13px;color:#444;margin-bottom:18px">GLOBE-X NOVA Member</div>
+    <div id="rSum" class="card"></div>
+  </div>
+</div>
+
+<!-- ═══ HOME ═══ -->
+<div class="page" id="home">
+  <div id="greet" style="margin-bottom:14px"></div>
+  <div class="g3" style="margin-bottom:14px">
+    <div class="card" style="text-align:center;padding:11px 6px"><div style="font-size:13px;font-weight:800">$18M+</div><div style="font-size:9px;color:#444;margin-top:2px">Volume</div></div>
+    <div class="card" style="text-align:center;padding:11px 6px"><div style="font-size:13px;font-weight:800">1000+</div><div style="font-size:9px;color:#444;margin-top:2px">Products</div></div>
+    <div class="card" style="text-align:center;padding:11px 6px"><div style="font-size:13px;font-weight:800">50+</div><div style="font-size:9px;color:#444;margin-top:2px">Countries</div></div>
+  </div>
+  <!-- Transport -->
+  <div class="g3" style="margin-bottom:14px">
+    <div class="card" style="text-align:center;padding:12px 6px;cursor:pointer" onclick="openShip('Sea','10-25 days','$0.54-1.08/kg')"><div style="font-size:20px">🚢</div><div style="font-size:11px;font-weight:700;margin-top:3px">Sea</div><div style="font-size:9px;color:#444">$0.54/kg</div></div>
+    <div class="card" style="text-align:center;padding:12px 6px;cursor:pointer" onclick="openShip('Air','2-6 days','$2.16-3.60/kg')"><div style="font-size:20px">✈️</div><div style="font-size:11px;font-weight:700;margin-top:3px">Air</div><div style="font-size:9px;color:#444">$2.16/kg</div></div>
+    <div class="card" style="text-align:center;padding:12px 6px;cursor:pointer" onclick="openShip('Road','2-7 days','$0.34-0.54/kg')"><div style="font-size:20px">🚛</div><div style="font-size:11px;font-weight:700;margin-top:3px">Road</div><div style="font-size:9px;color:#444">$0.34/kg</div></div>
+  </div>
+  <div class="g2" style="margin-bottom:14px">
+    <div class="card" style="cursor:pointer" onclick="go('products')"><div style="font-size:22px;margin-bottom:6px">📦</div><div style="font-size:13px;font-weight:700;margin-bottom:2px">Products</div><div style="font-size:10px;color:#444">1000+ items</div></div>
+    <div class="card" style="cursor:pointer" onclick="go('ai')"><div style="font-size:22px;margin-bottom:6px">⚡</div><div style="font-size:13px;font-weight:700;margin-bottom:2px">NOVA AI</div><div style="font-size:10px;color:#444">Ask anything</div></div>
+    <div class="card" style="cursor:pointer" onclick="go('sell')"><div style="font-size:22px;margin-bottom:6px">🏭</div><div style="font-size:13px;font-weight:700;margin-bottom:2px">Sell</div><div style="font-size:10px;color:#444">List products</div></div>
+    <div class="card" style="cursor:pointer" onclick="go('howto')"><div style="font-size:22px;margin-bottom:6px">📖</div><div style="font-size:13px;font-weight:700;margin-bottom:2px">How to Use</div><div style="font-size:10px;color:#444">Step guide</div></div>
+  </div>
+  <div style="font-size:13px;font-weight:700;margin-bottom:10px">Featured Products</div>
+  <div id="feat" style="display:flex;overflow-x:auto;gap:10px;padding-bottom:4px"></div>
+</div>
+
+<!-- ═══ PRODUCTS ═══ -->
+<div class="page" id="products">
+  <div style="font-size:15px;font-weight:800;margin-bottom:12px">All Products · USD</div>
+  <div style="overflow-x:auto;display:flex;gap:6px;margin-bottom:12px;padding-bottom:2px" id="catRow"></div>
+  <div id="pCount" style="font-size:11px;color:#444;margin-bottom:10px"></div>
+  <div id="pGrid"></div>
+</div>
+
+<!-- ═══ SELL ═══ -->
+<div class="page" id="sell">
+  <div style="font-size:15px;font-weight:800;margin-bottom:4px">🏭 Sell on GLOBE-X NOVA</div>
+  <div style="font-size:12px;color:#444;margin-bottom:14px">List your products · Reach 50+ countries</div>
+  <div class="card" style="margin-bottom:14px">
+    <div style="font-size:13px;font-weight:700;margin-bottom:12px">➕ Add Product</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div><div style="font-size:11px;color:#555;margin-bottom:4px">Product Name *</div><input class="inp" id="sN" placeholder="e.g. Organic Basmati Rice"/></div>
+      <div class="g2">
+        <div><div style="font-size:11px;color:#555;margin-bottom:4px">Price USD *</div><input class="inp" id="sPr" placeholder="0.00" type="number"/></div>
+        <div><div style="font-size:11px;color:#555;margin-bottom:4px">Unit</div><select class="inp" id="sU"><option>kg</option><option>piece</option><option>meter</option><option>liter</option><option>ton</option><option>sq.ft</option></select></div>
+      </div>
+      <div class="g2">
+        <div><div style="font-size:11px;color:#555;margin-bottom:4px">Quantity *</div><input class="inp" id="sQ" placeholder="5000" type="number"/></div>
+        <div><div style="font-size:11px;color:#555;margin-bottom:4px">MOQ</div><input class="inp" id="sMQ" placeholder="100" type="number"/></div>
+      </div>
+      <div><div style="font-size:11px;color:#555;margin-bottom:4px">Category</div><select class="inp" id="sCat"><option>Agriculture</option><option>Construction</option><option>Textile</option><option>Spices</option><option>Energy</option><option>Pharma</option><option>Health</option><option>Leather</option><option>Chemical</option><option>Gems</option><option>Auto</option><option>Food</option><option>Handicraft</option></select></div>
+      <div><div style="font-size:11px;color:#555;margin-bottom:4px">Quality / Cert</div><input class="inp" id="sCert" placeholder="e.g. ISO 9001, FSSAI"/></div>
+      <div><div style="font-size:11px;color:#555;margin-bottom:4px">Description</div><textarea class="inp" id="sD" rows="3" style="resize:none" placeholder="Product details, export readiness..."></textarea></div>
+      <div><div style="font-size:11px;color:#555;margin-bottom:4px">Your Location</div><input class="inp" id="sL" placeholder="e.g. Punjab, India"/></div>
+    </div>
+    <button class="btn btn-w" style="margin-top:14px" onclick="listProd()">📤 List Product</button>
+  </div>
+  <div style="font-size:13px;font-weight:700;margin-bottom:10px">My Products</div>
+  <div id="myP"><div style="text-align:center;padding:30px;color:#333;font-size:13px">No products yet. Add above!</div></div>
+</div>
+
+<!-- ═══ HOW TO ═══ -->
+<div class="page" id="howto">
+  <div style="font-size:15px;font-weight:800;margin-bottom:4px">📖 How to Use</div>
+  <div style="font-size:12px;color:#444;margin-bottom:16px">6 steps to global trading</div>
+  <div id="htList"></div>
+</div>
+
+<!-- ═══ AI ═══ -->
+<div class="page" id="ai" style="padding:0;display:flex;flex-direction:column;height:calc(100vh - 56px)">
+  <div style="padding:10px 14px 8px;border-bottom:1px solid #111;flex-shrink:0">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:34px;height:34px;background:#0d0d0d;border:1px solid #1a1a1a;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px">⚡</div>
+      <div><div style="font-size:13px;font-weight:700">NOVA AI Assistant</div><div id="aiSt" style="font-size:10px;color:#444">● Ready</div></div>
+    </div>
+  </div>
+  <div id="chatBox" style="flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;gap:8px;align-items:flex-end">
+      <div style="width:24px;height:24px;background:#0d0d0d;border:1px solid #1a1a1a;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0">⚡</div>
+      <div class="ai-a">Hi! I'm NOVA AI ⚡<br/><br/>I can help with:<br/>• Products &amp; USD pricing<br/>• Shipping rates Sea/Air/Road<br/>• How to join &amp; sell<br/>• Export documentation<br/>• Any question!<br/><br/>Ask me anything 👇</div>
+    </div>
+  </div>
+  <div style="padding:6px 14px 0;border-top:1px solid #111;overflow-x:auto;flex-shrink:0">
+    <div style="display:flex;gap:5px;padding-bottom:6px;white-space:nowrap">
+      <span class="chip" onclick="askQ('How to join as seller?')">Join?</span>
+      <span class="chip" onclick="askQ('Shipping to UAE rates and days')">UAE rates</span>
+      <span class="chip" onclick="askQ('What products are available and prices in USD?')">Products?</span>
+      <span class="chip" onclick="askQ('Commission and fee structure')">Fees?</span>
+      <span class="chip" onclick="askQ('Export documentation needed')">Docs?</span>
+      <span class="chip" onclick="askQ('Payment methods and escrow protection')">Payment?</span>
+    </div>
+  </div>
+  <div style="padding:6px 14px 14px;background:#000;flex-shrink:0">
+    <div style="display:flex;gap:8px">
+      <textarea class="inp" id="aiI" style="flex:1;resize:none;height:42px;padding:10px;font-size:13px;line-height:1.4" placeholder="Ask anything..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAI()}"></textarea>
+      <button class="btn btn-w" id="aiBtn" onclick="sendAI()" style="width:auto;padding:10px 14px;height:42px;flex-shrink:0;font-size:13px">Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CART ═══ -->
+<div class="page" id="cart">
+  <div style="font-size:15px;font-weight:800;margin-bottom:14px">Cart 🛒</div>
+  <div id="cartBody"></div>
+</div>
+
+<!-- ═══ PROFILE ═══ -->
+<div class="page" id="profile">
+  <div id="profBody"></div>
+</div>
+
+<!-- NAV -->
+<div class="nav" id="nav" style="display:none">
+  <button class="nb on" id="nb-home" onclick="go('home')"><span>🏠</span>Home</button>
+  <button class="nb" id="nb-products" onclick="go('products')"><span>📦</span>Products</button>
+  <button class="nb" id="nb-sell" onclick="go('sell')"><span>🏭</span>Sell</button>
+  <button class="nb" id="nb-ai" onclick="go('ai')"><span>⚡</span>AI</button>
+  <button class="nb" id="nb-profile" onclick="go('profile')"><span>👤</span>Profile</button>
+</div>
+
+<script>
+// ── DATA ────────────────────────────────────────────────
+const CATS=['Agriculture','Construction','Textile','Spices','Energy','Pharma','Health','Leather','Chemical','Gems','Auto','Food','Handicraft'];
+const EM={Agriculture:'🌾',Construction:'🔩',Textile:'🧵',Spices:'🌶️',Energy:'☀️',Pharma:'💊',Health:'🌿',Leather:'👜',Chemical:'🧪',Gems:'💎',Auto:'⚙️',Food:'🍚',Handicraft:'🎨'};
+const BASE=[
+  {n:"Organic Basmati Rice",c:"Agriculture",p:1.02,u:"kg",m:500,r:4.9,s:"Punjab Grains",l:"Punjab",q:"APEDA Grade A",d:"Long grain aromatic. Aged 2 years. APEDA & FSSAI certified. Halal ready."},
+  {n:"Sona Masoori Rice",c:"Agriculture",p:0.74,u:"kg",m:1000,r:4.8,s:"AP Rice Mills",l:"Andhra Pradesh",q:"Grade A Steam",d:"Medium grain. Low GI. Fresh 2024 crop. Halal certified."},
+  {n:"IR-64 Parboiled Rice",c:"Agriculture",p:0.62,u:"kg",m:2000,r:4.5,s:"TN Agro",l:"Tamil Nadu",q:"Export Grade",d:"Popular in Africa and Middle East. Container loads."},
+  {n:"Sesame Seeds White",c:"Agriculture",p:1.85,u:"kg",m:200,r:4.9,s:"Gujarat Seeds",l:"Gujarat",q:"99% Purity Hulled",d:"Natural & hulled. 99% purity. Japan, Korea export."},
+  {n:"Chickpeas Kabuli",c:"Agriculture",p:1.15,u:"kg",m:500,r:4.7,s:"MP Agri",l:"Madhya Pradesh",q:"Bold Grade A",d:"Large bold kabuli. Machine cleaned. EU & ME export."},
+  {n:"Wheat Flour Atta",c:"Agriculture",p:0.52,u:"kg",m:1000,r:4.6,s:"Haryana Mills",l:"Haryana",q:"Premium Grade",d:"100% whole wheat. Chakki ground. No additives."},
+  {n:"Toor Dal",c:"Agriculture",p:1.35,u:"kg",m:500,r:4.8,s:"Karnataka Agro",l:"Karnataka",q:"Premium Grade",d:"Split pigeon peas. Machine cleaned. Export packed."},
+  {n:"Groundnuts Raw",c:"Agriculture",p:0.95,u:"kg",m:1000,r:4.5,s:"Rajkot Traders",l:"Gujarat",q:"Bold Java 40/50",d:"40/50 count. Edible and confectionery grade."},
+  {n:"MS Steel Pipes",c:"Construction",p:54,u:"kg",m:100,r:4.8,s:"Chennai Steel",l:"Chennai",q:"IS 1239 ISO",d:"Industrial mild steel. Custom lengths available."},
+  {n:"TMT Steel Bars",c:"Construction",p:62,u:"kg",m:200,r:4.7,s:"Mumbai Steel",l:"Mumbai",q:"Fe-500 BIS",d:"Corrosion resistant. BIS certified. 8-32mm diameters."},
+  {n:"Black Galaxy Granite",c:"Construction",p:26.4,u:"sq.ft",m:50,r:4.6,s:"Rajasthan Mines",l:"Rajasthan",q:"Grade A Polished",d:"Galaxy flecks. Polished finish. Direct from quarry."},
+  {n:"White Makrana Marble",c:"Construction",p:21.6,u:"sq.ft",m:100,r:4.7,s:"Makrana Works",l:"Rajasthan",q:"Statuario Grade",d:"Taj Mahal stone. Pure white. Zero grey veins."},
+  {n:"Vitrified Tiles 800x800",c:"Construction",p:4.56,u:"sq.ft",m:200,r:4.6,s:"Morbi Ceramics",l:"Gujarat",q:"GVT ISO 13006",d:"Double charge. 30+ designs. Zero water absorption."},
+  {n:"Sandstone Slabs",c:"Construction",p:14.4,u:"sq.ft",m:100,r:4.5,s:"Jaipur Stone",l:"Rajasthan",q:"Export Grade",d:"Mint, buff, kandla grey. Natural finish."},
+  {n:"100% Cotton Fabric",c:"Textile",p:3.84,u:"meter",m:200,r:4.7,s:"Coimbatore Tex",l:"Coimbatore",q:"GOTS Certified",d:"40s combed. All colors. Custom dyeing available."},
+  {n:"Pure Silk Fabric",c:"Textile",p:18.50,u:"meter",m:50,r:4.9,s:"Varanasi Silk",l:"Varanasi",q:"Mulberry A Grade",d:"Mysore mulberry silk. Wedding collection."},
+  {n:"Linen Fabric",c:"Textile",p:6.20,u:"meter",m:100,r:4.6,s:"Surat Fabrics",l:"Surat",q:"OEKO-TEX 100",d:"Pure European linen. Lightweight breathable."},
+  {n:"Denim Fabric",c:"Textile",p:4.50,u:"meter",m:300,r:4.5,s:"Ahmedabad Mills",l:"Ahmedabad",q:"10oz Ring Spun",d:"Ring spun denim. Stretch and rigid options."},
+  {n:"Turmeric Powder Alleppey",c:"Spices",p:2.16,u:"kg",m:200,r:4.9,s:"Kerala Spices",l:"Kerala",q:"ASTA 25 Curcumin 5.5%",d:"5.5% curcumin. USDA Organic. Alleppey origin."},
+  {n:"Black Pepper Malabar",c:"Spices",p:4.80,u:"kg",m:100,r:4.8,s:"Cochin Traders",l:"Kerala",q:"MG1 550GL",d:"Bold grade. Plantation fresh. Steam sterilized."},
+  {n:"Green Cardamom",c:"Spices",p:22.50,u:"kg",m:50,r:4.9,s:"Kerala Cardamom",l:"Kerala",q:"Premium 7mm+",d:"Large bold pods. Spice Board certified."},
+  {n:"Red Chilli Powder",c:"Spices",p:2.90,u:"kg",m:200,r:4.7,s:"Guntur Spices",l:"Andhra Pradesh",q:"ASTA S4 Grade",d:"Guntur and Byadagi blend. Steam sterilized."},
+  {n:"Cumin Seeds",c:"Spices",p:3.20,u:"kg",m:100,r:4.7,s:"Rajasthan Spices",l:"Rajasthan",q:"Singapore Grade",d:"Bold cumin. Machine cleaned. Export quality."},
+  {n:"Solar Panels 400W",c:"Energy",p:106.80,u:"piece",m:20,r:4.9,s:"Gujarat Solar",l:"Gujarat",q:"Grade A IEC CE",d:"Monocrystalline. 21.5% efficiency. 25yr warranty."},
+  {n:"Solar Panels 550W Bifacial",c:"Energy",p:142,u:"piece",m:10,r:4.8,s:"Adani Solar",l:"Gujarat",q:"Bifacial IEC",d:"Bifacial technology. Higher yield. Utility scale."},
+  {n:"Lithium Battery 100Ah",c:"Energy",p:320,u:"piece",m:10,r:4.7,s:"Luminous Power",l:"Delhi",q:"LFP Grade A",d:"LiFePO4. 4000+ cycles. BMS included."},
+  {n:"Solar Street Light 80W",c:"Energy",p:185,u:"piece",m:20,r:4.7,s:"Vikram Solar",l:"Chennai",q:"IP65 Grade",d:"All-in-one. Motion sensor. Africa & SE Asia."},
+  {n:"Paracetamol API",c:"Pharma",p:150,u:"kg",m:10,r:4.9,s:"Hyd Pharma",l:"Hyderabad",q:"USP BP WHO-GMP",d:"USFDA approved. CoA and DMF available."},
+  {n:"Amoxicillin API",c:"Pharma",p:220,u:"kg",m:10,r:4.8,s:"Sun Pharma",l:"Mumbai",q:"BP WHO-GMP",d:"Anti-infective. GMP facility. All dossiers."},
+  {n:"Vitamin C Ascorbic Acid",c:"Pharma",p:12.50,u:"kg",m:50,r:4.7,s:"Cipla Bulk",l:"Pune",q:"USP Food Grade",d:"Pharma and food grade. Non-GMO. Bulk."},
+  {n:"Moringa Leaf Powder",c:"Health",p:6.0,u:"kg",m:100,r:4.8,s:"TN Agro Health",l:"Dindigul",q:"USDA Organic",d:"Cold-dried. 25% protein. EU certified."},
+  {n:"Virgin Coconut Oil",c:"Health",p:2.88,u:"liter",m:500,r:4.8,s:"Kerala Coconut",l:"Kerala",q:"Extra Virgin",d:"Cold-pressed. Halal & Kosher. Private label."},
+  {n:"Ashwagandha Powder",c:"Health",p:8.50,u:"kg",m:50,r:4.8,s:"Himalaya Herbs",l:"Uttarakhand",q:"KSM-66 2.5%",d:"Standardized extract. Supplement grade."},
+  {n:"Amla Powder",c:"Health",p:4.80,u:"kg",m:50,r:4.7,s:"Organic India",l:"Bengaluru",q:"Organic Freeze-dried",d:"High Vitamin C. Supplement grade."},
+  {n:"Full Grain Leather Bags",c:"Leather",p:14.40,u:"piece",m:100,r:4.7,s:"Agra Leather",l:"Agra",q:"LWG Gold REACH",d:"Cowhide. Custom branding. REACH compliant."},
+  {n:"Leather Belts Bulk",c:"Leather",p:5.80,u:"piece",m:200,r:4.5,s:"Kanpur Leather",l:"Kanpur",q:"Full Grain",d:"Genuine leather. All sizes. Custom logo."},
+  {n:"Leather Shoes",c:"Leather",p:22,u:"pair",m:50,r:4.7,s:"Chennai Shoes",l:"Chennai",q:"Genuine CE Mark",d:"Hand-stitched. All sizes. CE compliant."},
+  {n:"Industrial IPA Solvent",c:"Chemical",p:3.84,u:"liter",m:500,r:4.5,s:"BASF India",l:"Mumbai",q:"99% REACH",d:"Isopropyl alcohol. REACH compliant."},
+  {n:"Citric Acid",c:"Chemical",p:1.45,u:"kg",m:500,r:4.6,s:"Tata Chemicals",l:"Mumbai",q:"Food Pharma Grade",d:"FSSAI and FSSC22000. Food and pharma."},
+  {n:"Natural Diamonds Rough",c:"Gems",p:850,u:"carat",m:5,r:4.9,s:"Surat Diamond",l:"Surat",q:"GIA Certified KP",d:"Conflict-free. GIA certified. Custom cut."},
+  {n:"Emeralds Natural",c:"Gems",p:280,u:"carat",m:5,r:4.8,s:"Jaipur Gems",l:"Jaipur",q:"AAA GIA",d:"Natural. GIA graded. Investment grade."},
+  {n:"Automotive Spare Parts",c:"Auto",p:9.0,u:"piece",m:50,r:4.5,s:"Pune Auto",l:"Pune",q:"OEM IATF 16949",d:"CV and passenger parts. 12-month warranty."},
+  {n:"Tractor Parts",c:"Auto",p:28,u:"piece",m:20,r:4.6,s:"Faridabad Auto",l:"Faridabad",q:"OEM Standard",d:"Mahindra, John Deere. Africa export."},
+  {n:"Mango Pulp Alphonso",c:"Food",p:2.40,u:"kg",m:500,r:4.9,s:"Ratnagiri Mangoes",l:"Ratnagiri",q:"Aseptic FSSAI",d:"Alphonso and Kesar. EU approved."},
+  {n:"Cashew Kernels W320",c:"Food",p:6.80,u:"kg",m:50,r:4.8,s:"Kerala Cashews",l:"Kerala",q:"W320 FSSAI",d:"White whole. Vacuum packed. Premium."},
+  {n:"Honey Raw",c:"Food",p:4.20,u:"kg",m:100,r:4.7,s:"Himachal Honey",l:"Himachal Pradesh",q:"NMR Tested EU",d:"Multi-floral. EU NMR tested. Pure."},
+  {n:"Frozen Shrimp",c:"Food",p:8.50,u:"kg",m:200,r:4.8,s:"Kerala Seafood",l:"Kerala",q:"HACCP EU",d:"Vannamei IQF. MPEDA certified."},
+  {n:"Brass Handicrafts",c:"Handicraft",p:12.50,u:"piece",m:50,r:4.7,s:"Moradabad Brass",l:"Moradabad",q:"Artisan Grade",d:"Custom designs. Gift and home decor."},
+  {n:"Handwoven Carpets",c:"Handicraft",p:45,u:"sq.ft",m:20,r:4.8,s:"Kashmir Crafts",l:"Kashmir",q:"Hand Knotted",d:"Wool and silk. Kashmir origin. Custom."},
+  {n:"Wooden Furniture Teak",c:"Handicraft",p:185,u:"piece",m:10,r:4.6,s:"Jodhpur Wood",l:"Jodhpur",q:"FSC Teak",d:"Teak and sheesham. FSC certified."},
+];
+
+// Generate 1000+ products
+const PRODS=[];let pid=1;
+const SFX=["","Premium Grade","Organic","Bulk Pack","Export Grade","Super Grade","Standard","Lab Tested","Farm Direct","Custom Grade","ISO Certified","Halal Certified","EU Organic","Machine Cleaned","Cold Pressed","Steam Sterilized","Air Dried","Direct Farm"];
+const PML=[1,1.28,1.18,0.86,1.06,1.42,0.92,1.14,1.04,1.22,1.10,1.08,1.32,1.02,1.25,1.12,1.16,1.04];
+BASE.forEach(b=>{
+  SFX.forEach((sfx,i)=>{
+    PRODS.push({id:pid++,name:b.n+(sfx?" — "+sfx:""),cat:b.c,img:EM[b.c]||'📦',
+      price:+(b.p*PML[i]).toFixed(2),unit:b.u,moq:b.m,
+      rating:+(Math.min(5,b.r-(i%4)*0.05)).toFixed(1),
+      reviews:Math.max(10,200-i*10),
+      seller:b.s,loc:b.l+", India",quality:b.q,
+      verified:i<6,badge:i===0?"Best Seller":i===1?"Premium":i===2?"Organic":i===3?"Bulk Deal":"Export",
+      desc:b.d});
+  });
+});
+
+// State
+let cart=[],wish=[],myProds=[],user=null,curCat="All",aiLoading=false,selRole="",selPlan="Gold",curStep=1;
+
+// ── NAVIGATION ──────────────────────────────────────────
+function go(sec){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById(sec).classList.add('on');
+  const noUI=['welcome','register'];
+  document.getElementById('hdr').style.display=noUI.includes(sec)?'none':'flex';
+  document.getElementById('nav').style.display=noUI.includes(sec)?'none':'flex';
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  const nb=document.getElementById('nb-'+sec);if(nb)nb.classList.add('on');
+  if(sec==='home'){renderHome();renderFeat();}
+  if(sec==='products')renderProds(applyF());
+  if(sec==='howto')renderHowTo();
+  if(sec==='cart')renderCart();
+  if(sec==='profile')renderProfile();
+  window.scrollTo(0,0);
+}
+
+function guest(){user={name:'Guest',role:'buyer',company:'Guest',plan:'Basic'};go('home');}
+
+// ── REGISTER ────────────────────────────────────────────
+function nxt(n){
+  document.getElementById('s'+curStep).style.display='none';
+  curStep=n;
+  document.getElementById('s'+n).style.display='block';
+  document.getElementById('sLbl').textContent='Step '+n+' of 4';
+  document.getElementById('sPrg').style.width=(n/4*100)+'%';
+}
+function pickR(r,el){
+  document.querySelectorAll('#roles .card').forEach(c=>{c.style.borderColor='#1a1a1a';c.style.background='#0d0d0d';});
+  el.style.borderColor='#fff';el.style.background='#111';
+  selRole=r;
+  const b=document.getElementById('s3b');b.style.opacity='1';b.style.pointerEvents='auto';
+}
+function pickP(p,el){
+  document.querySelectorAll('#plans .card').forEach(c=>{c.style.borderColor='#1a1a1a';});
+  el.style.borderColor='#fff';selPlan=p;
+}
+function done(){
+  user={name:document.getElementById('rN').value||'Member',
+    email:document.getElementById('rE').value,
+    company:document.getElementById('rCo').value||'Your Company',
+    role:selRole||'seller',plan:selPlan||'Gold',
+    country:document.getElementById('rC').value};
+  document.getElementById('s4').style.display='none';
+  document.getElementById('s5').style.display='block';
+  document.getElementById('sLbl').textContent='Done!';
+  document.getElementById('sPrg').style.width='100%';
+  document.getElementById('rSum').innerHTML=[['👤',user.name],['🏢',user.company],['🎯',user.role.toUpperCase()],['💎',user.plan]]
+    .map(([i,v])=>`<div class="row"><span style="font-size:12px;color:#444">${i} ${v}</span></div>`).join('');
+  setTimeout(()=>go('home'),2000);
+}
+
+// ── HOME ────────────────────────────────────────────────
+function renderHome(){
+  const g=document.getElementById('greet');if(!g)return;
+  g.innerHTML=user
+    ?`<div style="font-size:12px;color:#444">Welcome,</div><div style="font-size:19px;font-weight:800;margin-bottom:2px">${user.name} 👋</div><div style="font-size:11px;color:#333">${user.company} · ${user.plan}</div>`
+    :`<div style="font-size:18px;font-weight:800;margin-bottom:2px">🌍 Global Trade</div><div style="font-size:11px;color:#333">Think Future Lead The World</div>`;
+}
+function renderFeat(){
+  const f=document.getElementById('feat');if(!f)return;
+  f.innerHTML=PRODS.filter(p=>p.badge==='Best Seller').slice(0,12).map(p=>`
+    <div class="card" style="min-width:145px;padding:12px;cursor:pointer;flex-shrink:0" onclick="openProd(${p.id})">
+      <div style="font-size:26px;margin-bottom:7px;text-align:center">${p.img}</div>
+      <div style="font-size:12px;font-weight:700;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</div>
+      <div style="font-size:10px;color:#444;margin-bottom:4px">${p.loc.split(',')[0]}</div>
+      <div style="font-size:13px;font-weight:800">$${p.price}<span style="font-size:9px;color:#444;font-weight:400">/${p.unit}</span></div>
+    </div>`).join('');
+}
+
+// ── PRODUCTS ────────────────────────────────────────────
+function renderCats(){
+  const cr=document.getElementById('catRow');if(!cr)return;
+  cr.innerHTML=['All',...CATS].map(c=>`<span class="chip ${curCat===c?'on':''}" onclick="setCat('${c}')">${c}</span>`).join('');
+}
+function setCat(c){curCat=c;renderCats();renderProds(applyF());}
+function applyF(){
+  const q=(document.getElementById('srch')?.value||'').toLowerCase();
+  let f=PRODS;
+  if(curCat!=='All')f=f.filter(p=>p.cat===curCat);
+  if(q)f=f.filter(p=>p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)||p.seller.toLowerCase().includes(q)||p.loc.toLowerCase().includes(q));
+  return f;
+}
+function renderProds(prods){
+  renderCats();
+  const pc=document.getElementById('pCount'),pg=document.getElementById('pGrid');
+  if(!pc||!pg)return;
+  pc.textContent=prods.length+' products';
+  if(!prods.length){pg.innerHTML=`<div style="text-align:center;padding:50px 0;color:#333">No products found</div>`;return;}
+  pg.innerHTML=prods.slice(0,60).map(p=>`
+    <div class="card" style="cursor:pointer;margin-bottom:9px" onclick="openProd(${p.id})">
+      <div style="display:flex;gap:11px">
+        <div style="width:58px;height:58px;background:#111;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">${p.img}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2px">
+            <div style="font-size:13px;font-weight:700;flex:1;padding-right:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</div>
+            <button onclick="event.stopPropagation();tWish(${p.id})" id="w${p.id}" style="background:none;border:none;cursor:pointer;font-size:14px;padding:0;color:${wish.includes(p.id)?'#f87171':'#333'}">${wish.includes(p.id)?'❤️':'🤍'}</button>
+          </div>
+          <div style="font-size:10px;color:#444;margin-bottom:4px">📍 ${p.loc.split(',')[0]} · ${p.quality}</div>
+          <div style="margin-bottom:5px">
+            ${p.verified?'<span class="tag tg" style="font-size:9px">✓</span>':''}
+            <span class="tag tw" style="font-size:9px">${p.badge}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><span style="font-size:15px;font-weight:800">$${p.price}</span><span style="font-size:9px;color:#444">/${p.unit}</span></div>
+            <div style="text-align:right"><div style="font-size:10px;color:#888">⭐${p.rating}</div><div style="font-size:9px;color:#444">MOQ:${p.moq}</div></div>
+          </div>
+        </div>
+      </div>
+      <div style="border-top:1px solid #111;margin-top:10px;padding-top:9px;display:flex;gap:7px">
+        <button class="btn btn-o" style="flex:1;padding:8px;font-size:11px" onclick="event.stopPropagation();tWish(${p.id})">${wish.includes(p.id)?'💔':'❤️'}</button>
+        <button class="btn btn-w" style="flex:3;padding:8px;font-size:11px" onclick="event.stopPropagation();addCart(${p.id})">🛒 Add to Cart</button>
+      </div>
+    </div>`).join('')+(prods.length>60?`<div style="text-align:center;padding:14px;color:#444;font-size:12px">Showing 60 of ${prods.length}</div>`:'');
+}
+
+function doSearch(q){
+  document.getElementById('clr').style.display=q?'inline':'none';
+  go('products');renderProds(applyF());
+}
+function clearSrch(){document.getElementById('srch').value='';document.getElementById('clr').style.display='none';renderProds(applyF());}
+
+// ── PRODUCT DETAIL ───────────────────────────────────────
+function openProd(id){
+  const p=PRODS.find(x=>x.id===id);if(!p)return;
+  const shipCost=(p.moq*0.65).toFixed(0);
+  const total=(p.price*p.moq+parseFloat(shipCost)).toFixed(0);
+  document.getElementById('pContent').innerHTML=`
+    <div style="text-align:center;padding:16px 0 12px;background:radial-gradient(ellipse at center,rgba(255,255,255,.04) 0%,transparent 70%);border-radius:12px;margin-bottom:14px">
+      <div style="font-size:56px;margin-bottom:8px">${p.img}</div>
+      ${p.verified?'<span class="tag tg">✓ Verified</span>':''}<span class="tag tw">${p.badge}</span>
+    </div>
+    <div style="font-size:17px;font-weight:800;margin-bottom:3px">${p.name}</div>
+    <div style="font-size:11px;color:#444;margin-bottom:3px">📍 ${p.loc} · ${p.seller}</div>
+    <div style="font-size:11px;color:#666;margin-bottom:12px">⭐ ${p.rating} · ${p.reviews} reviews</div>
+    <p style="font-size:13px;color:#555;line-height:1.65;margin-bottom:14px">${p.desc}</p>
+
+    <!-- Price & Details -->
+    <div class="g2" style="margin-bottom:10px">
+      <div class="card" style="padding:11px"><div style="font-size:10px;color:#444;margin-bottom:2px;text-transform:uppercase;letter-spacing:.4px">Price USD</div><div style="font-size:16px;font-weight:800">$${p.price}<span style="font-size:10px;font-weight:400;color:#444">/${p.unit}</span></div></div>
+      <div class="card" style="padding:11px"><div style="font-size:10px;color:#444;margin-bottom:2px;text-transform:uppercase;letter-spacing:.4px">Min Order</div><div style="font-size:15px;font-weight:700">${p.moq} ${p.unit}</div></div>
+      <div class="card" style="padding:11px"><div style="font-size:10px;color:#444;margin-bottom:2px;text-transform:uppercase;letter-spacing:.4px">Quality</div><div style="font-size:11px;font-weight:600">${p.quality}</div></div>
+      <div class="card" style="padding:11px"><div style="font-size:10px;color:#444;margin-bottom:2px;text-transform:uppercase;letter-spacing:.4px">Origin</div><div style="font-size:12px;font-weight:600">${p.loc}</div></div>
+    </div>
+
+    <!-- Shipping -->
+    <div class="card" style="margin-bottom:10px">
+      <div style="font-size:12px;font-weight:700;margin-bottom:10px">🚢 Shipping Options</div>
+      <div class="row"><div><div style="font-size:12px;font-weight:600">🚢 Sea Freight</div><div style="font-size:10px;color:#444">10-25 days · Best value</div></div><div style="text-align:right"><div style="font-size:12px;font-weight:700">$0.54-1.08/kg</div></div></div>
+      <div class="row"><div><div style="font-size:12px;font-weight:600">✈️ Air Freight</div><div style="font-size:10px;color:#444">2-6 days · Fastest</div></div><div style="text-align:right"><div style="font-size:12px;font-weight:700">$2.16-3.60/kg</div></div></div>
+      <div style="padding:8px 0"><div style="font-size:12px;font-weight:600">🚛 Road (South Asia)</div><div style="font-size:10px;color:#444">2-7 days · $0.34-0.54/kg</div></div>
+      <div style="padding:10px;background:#080808;border-radius:8px;margin-top:8px">
+        <div style="font-size:10px;color:#444;margin-bottom:3px">📦 Est. cost for ${p.moq} ${p.unit}:</div>
+        <div style="font-size:11px;color:#555">Product: $${(p.price*p.moq).toFixed(0)} + Sea ship: ~$${shipCost} = Total ~$${total}</div>
+      </div>
+    </div>
+
+    <!-- Payment & Commission -->
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-size:12px;font-weight:700;margin-bottom:10px">💰 Payment & Fees</div>
+      <div class="row"><span style="font-size:11px;color:#444">Platform commission (seller)</span><span style="font-size:12px;font-weight:600">2%</span></div>
+      <div class="row"><span style="font-size:11px;color:#444">Platform commission (buyer)</span><span style="font-size:12px;font-weight:600">1.5%</span></div>
+      <div class="row"><span style="font-size:11px;color:#444">Payment terms</span><span style="font-size:12px;font-weight:600">30% advance + 70%</span></div>
+      <div style="padding:8px 0;display:flex;justify-content:space-between"><span style="font-size:11px;color:#444">Protection</span><span style="font-size:12px;font-weight:600;color:#22c55e">✓ Escrow secured</span></div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <button class="btn btn-o" style="flex:1" onclick="tWish(${p.id});this.textContent=wish.includes(${p.id})?'💔':'❤️'">${wish.includes(p.id)?'💔':'❤️'}</button>
+      <button class="btn btn-w" style="flex:2;padding:12px" onclick="addCart(${p.id});closeProdNow()">🛒 Add to Cart</button>
+    </div>
+    <button class="btn btn-o" onclick="askQ('Tell me about ${p.name.replace(/'/g,'')} — shipping cost to UAE, export docs needed, and best buyer countries');closeProdNow();go('ai')">⚡ Ask NOVA AI</button>`;
+  document.getElementById('pBg').classList.add('on');
+}
+function closeProd(e){if(!e||e.target===document.getElementById('pBg'))document.getElementById('pBg').classList.remove('on');}
+function closeProdNow(){document.getElementById('pBg').classList.remove('on');}
+
+// Shipping sheet
+function openShip(mode,days,rate){
+  const routes={Sea:[{f:"Chennai",t:"Dubai",d:12,r:"$0.54/kg"},{f:"Mumbai",t:"Singapore",d:8,r:"$0.62/kg"},{f:"Mundra",t:"London",d:22,r:"$0.88/kg"},{f:"JNPT",t:"New York",d:28,r:"$1.08/kg"},{f:"Kochi",t:"Colombo",d:4,r:"$0.42/kg"},{f:"Chennai",t:"Nairobi",d:18,r:"$0.72/kg"}],Air:[{f:"Delhi",t:"Dubai",d:2,r:"$2.16/kg"},{f:"Mumbai",t:"London",d:4,r:"$3.00/kg"},{f:"Chennai",t:"Singapore",d:3,r:"$2.40/kg"},{f:"Hyd",t:"NYC",d:5,r:"$3.60/kg"},{f:"BLR",t:"Frankfurt",d:4,r:"$2.88/kg"}],Road:[{f:"Kolkata",t:"Dhaka",d:2,r:"$0.34/kg"},{f:"Chennai",t:"Colombo",d:3,r:"$0.38/kg"},{f:"Delhi",t:"Kathmandu",d:4,r:"$0.42/kg"},{f:"Amritsar",t:"Lahore",d:1,r:"$0.36/kg"}]};
+  const icons={Sea:"🚢",Air:"✈️",Road:"🚛"};
+  document.getElementById('pContent').innerHTML=`
+    <div style="text-align:center;margin-bottom:16px"><div style="font-size:44px;margin-bottom:6px">${icons[mode]}</div><div style="font-size:17px;font-weight:800">${mode} Freight</div><div style="font-size:12px;color:#444;margin-top:3px">${days} · ${rate}</div></div>
+    <div class="card" style="margin-bottom:10px">
+      <div style="font-size:12px;font-weight:700;margin-bottom:10px">📍 Active Routes</div>
+      ${(routes[mode]||[]).map(r=>`<div class="row"><span style="font-size:12px;font-weight:600">${r.f} → ${r.t}</span><div style="text-align:right"><div style="font-size:12px;font-weight:700">${r.r}</div><div style="font-size:10px;color:#444">${r.d} days</div></div></div>`).join('')}
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-size:12px;font-weight:700;margin-bottom:8px">✅ What we provide</div>
+      ${['Freight booking','Customs documentation','Commercial Invoice & Packing List','Certificate of Origin','Live shipment tracking','Insurance support'].map(s=>`<div style="display:flex;gap:8px;padding:4px 0"><span style="color:#fff;font-size:11px">✓</span><span style="font-size:12px;color:#444">${s}</span></div>`).join('')}
+    </div>
+    <button class="btn btn-w" onclick="askQ('I want ${mode} freight from India. Give complete rates, transit time, and documentation.');closeProdNow();go('ai')">⚡ Get Quote from AI</button>`;
+  document.getElementById('pBg').classList.add('on');
+}
+
+// ── CART ─────────────────────────────────────────────────
+function addCart(id){
+  const p=PRODS.find(x=>x.id===id);if(!p)return;
+  const ex=cart.find(i=>i.id===id);
+  if(ex)ex.qty++;else cart.push({...p,qty:1});
+  updBadge();toast(p.name.substring(0,25)+'... added ✅');
+}
+function tWish(id){
+  if(wish.includes(id))wish=wish.filter(x=>x!==id);else wish.push(id);
+  const w=document.getElementById('w'+id);if(w)w.textContent=wish.includes(id)?'❤️':'🤍';
+}
+function updBadge(){
+  const b=document.getElementById('cb');
+  if(cart.length){b.style.display='inline';b.textContent=cart.length;}
+  else b.style.display='none';
+}
+function renderCart(){
+  const cb=document.getElementById('cartBody');if(!cb)return;
+  if(!cart.length){cb.innerHTML=`<div style="text-align:center;padding:50px 0"><div style="font-size:44px;margin-bottom:12px;opacity:.15">🛒</div><div style="font-size:14px;color:#333;margin-bottom:14px">Cart is empty</div><button class="btn btn-w" onclick="go('products')">Browse Products</button></div>`;return;}
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  cb.innerHTML=cart.map(item=>`
+    <div class="card" style="display:flex;gap:11px;align-items:center;margin-bottom:9px">
+      <div style="font-size:22px;width:44px;height:44px;background:#111;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${item.img}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;font-weight:700;margin-bottom:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${item.name}</div>
+        <div style="font-size:11px;color:#444;margin-bottom:6px">$${item.price}/${item.unit}</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="display:flex;align-items:center;gap:9px;background:#111;border-radius:7px;padding:4px 10px;border:1px solid #1a1a1a">
+            <button onclick="chg(${item.id},-1)" style="background:none;border:none;color:#fff;cursor:pointer;font-size:16px;font-weight:700;line-height:1">-</button>
+            <span style="font-size:12px;font-weight:700;min-width:16px;text-align:center">${item.qty}</span>
+            <button onclick="chg(${item.id},1)" style="background:none;border:none;color:#fff;cursor:pointer;font-size:16px;font-weight:700;line-height:1">+</button>
+          </div>
+          <div style="font-size:13px;font-weight:800">$${(item.price*item.qty).toFixed(2)}</div>
+        </div>
+      </div>
+      <button onclick="remCart(${item.id})" style="background:#111;border:1px solid #1a1a1a;border-radius:7px;padding:6px 8px;cursor:pointer;color:#555;flex-shrink:0">🗑</button>
+    </div>`).join('')+`
+  <div class="card" style="margin-bottom:12px">
+    <div class="row"><span style="font-size:12px;color:#444">${cart.length} items</span><span style="font-size:13px;font-weight:600">$${total.toFixed(2)}</span></div>
+    <div class="row"><span style="font-size:12px;color:#444">Commission (1.5%)</span><span style="font-size:12px;color:#555">$${(total*0.015).toFixed(2)}</span></div>
+    <div class="row"><span style="font-size:12px;color:#444">Shipping</span><span style="font-size:11px;color:#444">Quoted separately</span></div>
+    <div style="padding:10px 0;display:flex;justify-content:space-between"><span style="font-size:14px;font-weight:700">Total (USD)</span><span style="font-size:18px;font-weight:900">$${(total*1.015).toFixed(2)}</span></div>
+  </div>
+  <button class="btn btn-w" style="margin-bottom:8px" onclick="order()">✅ Place Order</button>
+  <button class="btn btn-o" onclick="askQ('My cart total is $${total.toFixed(0)}. What are shipping options to UAE and total landed cost?');go('ai')">⚡ Get shipping quote</button>`;
+}
+function chg(id,d){const i=cart.find(x=>x.id===id);if(i){i.qty+=d;if(i.qty<=0)cart=cart.filter(x=>x.id!==id);}updBadge();renderCart();}
+function remCart(id){cart=cart.filter(x=>x.id!==id);updBadge();renderCart();}
+function order(){toast('Order confirmed! ✅ Team contacts you in 24hrs.');cart=[];updBadge();renderCart();}
+
+// ── SELL ─────────────────────────────────────────────────
+function listProd(){
+  const n=document.getElementById('sN').value.trim();
+  const p=parseFloat(document.getElementById('sPr').value);
+  const q=parseInt(document.getElementById('sQ').value);
+  if(!n||!p||!q){toast('Fill Name, Price & Quantity');return;}
+  myProds.push({name:n,price:p,unit:document.getElementById('sU').value,qty:q,moq:parseInt(document.getElementById('sMQ').value)||1,cat:document.getElementById('sCat').value,quality:document.getElementById('sCert').value||'As per sample',desc:document.getElementById('sD').value,loc:document.getElementById('sL').value||'India',date:new Date().toLocaleDateString()});
+  ['sN','sPr','sQ','sMQ','sCert','sD','sL'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  renderMyProds();toast('Product listed ✅');
+}
+function renderMyProds(){
+  const mp=document.getElementById('myP');if(!mp)return;
+  if(!myProds.length){mp.innerHTML='<div style="text-align:center;padding:30px;color:#333;font-size:13px">No products yet. Add above!</div>';return;}
+  mp.innerHTML=myProds.map((p,i)=>`
+    <div class="card" style="margin-bottom:9px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <div><div style="font-size:13px;font-weight:700">${p.name}</div><div style="font-size:11px;color:#444">${p.cat} · ${p.loc}</div></div>
+        <span style="background:#fff;color:#000;font-size:9px;font-weight:800;padding:3px 8px;border-radius:10px;height:fit-content">LIVE</span>
+      </div>
+      <div class="g3" style="margin-bottom:10px">
+        <div style="background:#080808;border-radius:7px;padding:8px;text-align:center"><div style="font-size:10px;color:#444;margin-bottom:2px">Price</div><div style="font-size:12px;font-weight:700">$${p.price}/${p.unit}</div></div>
+        <div style="background:#080808;border-radius:7px;padding:8px;text-align:center"><div style="font-size:10px;color:#444;margin-bottom:2px">Stock</div><div style="font-size:12px;font-weight:700">${p.qty}</div></div>
+        <div style="background:#080808;border-radius:7px;padding:8px;text-align:center"><div style="font-size:10px;color:#444;margin-bottom:2px">MOQ</div><div style="font-size:12px;font-weight:700">${p.moq}</div></div>
+      </div>
+      <div style="display:flex;gap:7px">
+        <button class="btn btn-o" style="flex:1;padding:7px;font-size:11px" onclick="editStock(${i})">✏️ Edit</button>
+        <button class="btn" style="flex:1;padding:7px;font-size:11px;background:#0d0d0d;color:#555;border:1px solid #1a1a1a" onclick="delProd(${i})">🗑 Remove</button>
+      </div>
+    </div>`).join('');
+}
+function editStock(i){const n=prompt('New stock qty:',myProds[i].qty);if(n&&!isNaN(n)){myProds[i].qty=+n;renderMyProds();toast('Updated ✅');}}
+function delProd(i){myProds.splice(i,1);renderMyProds();}
+
+// ── HOW TO ───────────────────────────────────────────────
+function renderHowTo(){
+  const hl=document.getElementById('htList');if(!hl)return;
+  [['📝','Register Free','Create account in 3 minutes. Choose role.','Name → Email → Company → Role → Plan → Done!'],
+   ['📦','List Products','Add USD price, MOQ, quality certs. Go live.','Add product → Set price → Upload cert → Live!'],
+   ['🌍','Find Buyers','50+ countries see your products. Get inquiries.','Buyer searches → Finds product → Enquiry → Deal'],
+   ['🤝','Confirm Deal','Agree price. GLOBE-X secures payment.','Agree → Invoice → 30% advance → Confirmed ✅'],
+   ['🚢','Ship','Sea/Air/Road arranged. Full docs support.','Booking → Pickup → Port → Ship → Track → Delivery'],
+   ['💰','Get Paid','70% after delivery. Escrow protection.','Confirmed → Payment released → Bank in 48hrs 🎉']
+  ].forEach(([ic,t,d,h],i)=>{
+    const div=document.createElement('div');
+    div.className='card';div.style.marginBottom='10px';
+    div.innerHTML=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div style="width:44px;height:44px;border-radius:12px;background:#111;border:1px solid #1a1a1a;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${ic}</div><div><div style="font-size:10px;color:#333;font-weight:700;letter-spacing:.08em;margin-bottom:1px">STEP ${i+1}</div><div style="font-size:14px;font-weight:800">${t}</div></div></div><div style="font-size:12px;color:#555;line-height:1.6;margin-bottom:8px">${d}</div><div style="background:#080808;border:1px solid #111;border-radius:8px;padding:9px 11px"><div style="font-size:10px;color:#333;font-weight:700;margin-bottom:3px">↳ HOW:</div><div style="font-size:11px;color:#333;line-height:1.65">${h}</div></div>`;
+    hl.appendChild(div);
+  });
+}
+
+// ── PROFILE ──────────────────────────────────────────────
+function renderProfile(){
+  const pb=document.getElementById('profBody');if(!pb)return;
+  if(!user){pb.innerHTML=`<div style="text-align:center;padding:50px 0"><div style="font-size:44px;margin-bottom:12px">👤</div><div style="font-size:15px;font-weight:700;margin-bottom:6px">Not logged in</div><div style="font-size:12px;color:#333;margin-bottom:18px">Join to access profile</div><button class="btn btn-w" onclick="go('register')">🚀 Join Free</button></div>`;return;}
+  pb.innerHTML=`
+    <div style="text-align:center;padding:22px 0 14px">
+      <div style="width:66px;height:66px;background:#0d0d0d;border:1px solid #1a1a1a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 10px">${user.role==='buyer'?'🌍':user.role==='transport'?'🚢':'🏭'}</div>
+      <div style="font-size:17px;font-weight:800">${user.name}</div>
+      <div style="font-size:12px;color:#444">${user.company}</div>
+      <div style="margin-top:7px"><span class="tag tw">${user.plan}</span><span class="tag tw" style="margin-left:4px">${user.role}</span></div>
+    </div>
+    <div class="g3" style="margin-bottom:14px">
+      <div class="card" style="text-align:center;padding:11px"><div style="font-size:15px;font-weight:800">${cart.length}</div><div style="font-size:9px;color:#444;margin-top:2px">Cart</div></div>
+      <div class="card" style="text-align:center;padding:11px"><div style="font-size:15px;font-weight:800">${wish.length}</div><div style="font-size:9px;color:#444;margin-top:2px">Saved</div></div>
+      <div class="card" style="text-align:center;padding:11px"><div style="font-size:15px;font-weight:800">${myProds.length}</div><div style="font-size:9px;color:#444;margin-top:2px">Listed</div></div>
+    </div>
+    ${[['🏭','Sell Products','sell'],['📦','Browse','products'],['📖','How to Use','howto'],['⚡','NOVA AI','ai'],['🛒','My Cart','cart'],['🚪','Sign Out','welcome']].map(([ic,t,s])=>`
+    <div class="card" style="display:flex;align-items:center;gap:12px;cursor:pointer;margin-bottom:8px" onclick="go('${s}')">
+      <div style="width:38px;height:38px;border-radius:9px;background:#111;border:1px solid #1a1a1a;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">${ic}</div>
+      <div style="flex:1;font-size:13px;font-weight:600">${t}</div>
+      <span style="color:#222;font-size:15px">›</span>
+    </div>`).join('')}`;
+}
+
+// ── AI CHAT ──────────────────────────────────────────────
+const SYS=`You are NOVA AI for GLOBE-X NOVA — India's global B2B trade platform. "Think Future Lead The World."
+Products: Agriculture(rice,wheat,pulses), Construction(steel,granite,tiles), Textile(cotton,silk), Spices(turmeric,pepper,cardamom), Energy(solar panels,batteries), Pharma(APIs), Health(moringa,coconut oil), Leather(bags,shoes), Chemical, Gems(diamonds,emeralds), Auto(spare parts), Food(mangoes,cashews), Handicraft(brass,carpets).
+All prices USD. Ships to 50+ countries from India.
+Transport: Sea 10-25 days $0.54-1.08/kg | Air 2-6 days $2.16-3.60/kg | Road(South Asia) 2-7 days $0.34-0.54/kg.
+Commission: 2% seller + 1.5% buyer + 8% transport. Payment: 30% advance + 70% delivery. Escrow protection.
+Plans: Basic(free,5 products), Silver($25/yr), Gold($60/yr), Platinum($180/yr).
+Key prices: Basmati $1.02/kg, Turmeric $2.16/kg, Pepper $4.80/kg, Solar 400W $106.80, Diamonds $850/carat, Cashews $6.80/kg, Moringa $6/kg.
+Answer ANY question. Be friendly, concise, use emojis. Respond in user's language if Tamil/Hindi/Arabic.`;
+
+async function sendAI(){
+  if(aiLoading)return;
+  const inp=document.getElementById('aiI');
+  const msg=inp?.value?.trim();if(!msg)return;
+  inp.value='';
+  addMsg('user',msg);
+  aiLoading=true;
+  const btn=document.getElementById('aiBtn');
+  const st=document.getElementById('aiSt');
+  if(btn)btn.textContent='...';
+  if(st)st.textContent='● Thinking...';
+  addMsg('typing','');
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,system:SYS,messages:[{role:'user',content:msg}]})
+    });
+    const d=await r.json();
+    remTyping();
+    const txt=d.content?.find(c=>c.type==='text')?.text;
+    if(txt)addMsg('ai',txt);
+    else throw new Error('empty');
+  }catch{
+    remTyping();
+    // Smart fallback
+    const q=msg.toLowerCase();
+    let rep='';
+    if(q.includes('rice')||q.includes('அரிசி'))rep='🌾 Rice products:\n• Basmati $1.02/kg (MOQ 500kg)\n• Sona Masoori $0.74/kg\n• IR-64 $0.62/kg\n\nAll APEDA certified. Container loads welcome!\nShipping UAE: $0.54/kg sea (12 days)';
+    else if(q.includes('ship')||q.includes('freight'))rep='🚢 Shipping from India:\n\nSea: UAE 12d $0.54/kg | Singapore 8d $0.62/kg | UK 22d $0.88/kg | USA 28d $1.08/kg\n\n✈️ Air: All countries 2-6 days $2.16-3.60/kg\n\n🚛 Road: Bangladesh 2d $0.34/kg | Sri Lanka 3d\n\nNeed a quote? Tell me product, qty & destination!';
+    else if(q.includes('join')||q.includes('register'))rep='🚀 Join GLOBE-X NOVA:\n\n3 minutes registration:\n1. Name & email\n2. Company details\n3. Role: Seller/Buyer/Transport\n4. Plan: Free to $180/yr\n\nCommission: only 2% per deal\nPayment: Escrow protected\n\nTap "Join" to register! →';
+    else if(q.includes('commission')||q.includes('fee'))rep='💰 Fee Structure:\n\n• Seller: 2% per deal\n• Buyer: 1.5% per deal\n• Transport: 8% of freight\n\nExample $10,000 deal:\nSeller pays $200, Buyer pays $150\n\n💎 Platinum: Zero commission on first 10 deals!';
+    else if(q.includes('product')||q.includes('category'))rep='📦 1000+ Products:\n\n🌾 Agriculture — Rice, wheat, pulses, sesame\n🌶️ Spices — Turmeric $2.16, Pepper $4.80/kg\n🧵 Textile — Cotton $3.84/m, Silk $18.50/m\n☀️ Energy — Solar 400W $106.80/pc\n💊 Pharma — Paracetamol $150/kg\n💎 Gems — Diamonds $850/carat\n🍚 Food — Cashews $6.80/kg, Mangoes $2.40/kg\n\nWhat category interests you?';
+    else rep='Hello! I\'m NOVA AI ⚡\n\nI can help with:\n• Products & USD prices\n• Shipping rates (Sea/Air/Road)\n• How to join & sell\n• Export documentation\n• Commission & fees\n\nWhat would you like to know?';
+    addMsg('ai',rep);
+  }
+  aiLoading=false;
+  if(btn)btn.textContent='Send';
+  if(st)st.textContent='● Ready';
+}
+function askQ(q){const i=document.getElementById('aiI');if(i)i.value=q;go('ai');setTimeout(sendAI,300);}
+function addMsg(role,text){
+  const cb=document.getElementById('chatBox');if(!cb)return;
+  const d=document.createElement('div');
+  d.id=role==='typing'?'tB':'';
+  d.style.cssText='display:flex;gap:8px;align-items:flex-end;'+(role==='user'?'justify-content:flex-end':'');
+  if(role==='user'){d.innerHTML=`<div class="ai-u">${text.replace(/\n/g,'<br>')}</div>`;}
+  else if(role==='typing'){d.innerHTML=`<div style="width:24px;height:24px;background:#0d0d0d;border:1px solid #1a1a1a;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0">⚡</div><div class="ai-a"><span>•••</span></div>`;}
+  else{d.innerHTML=`<div style="width:24px;height:24px;background:#0d0d0d;border:1px solid #1a1a1a;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0">⚡</div><div class="ai-a">${text.replace(/\n/g,'<br>')}</div>`;}
+  cb.appendChild(d);cb.scrollTop=cb.scrollHeight;
+}
+function remTyping(){const t=document.getElementById('tB');if(t)t.remove();}
+
+// Toast
+function toast(msg){
+  const t=document.createElement('div');
+  t.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:9999;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;background:#111;border:1px solid #2a2a2a;color:#fff;pointer-events:none;max-width:85vw;text-align:center';
+  t.textContent=msg;document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>{if(t.parentNode)t.parentNode.removeChild(t);},300);},2400);
+}
+
+renderHowTo();
+</script>
+</body>
+</html>
